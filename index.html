@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DEDSEC Market</title>
+<style>
+  :root{--bg:#05070a;--panel:#0b1017;--text:#d7e0ea;--muted:#7f8c9b;--accent:#00ff9d;--accent2:#00b7ff;--danger:#ff3b5c;--border:rgba(0,255,157,.22)}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Consolas,"Courier New",monospace;background:radial-gradient(circle at 20% 10%,rgba(0,183,255,.10),transparent 35%),radial-gradient(circle at 80% 20%,rgba(0,255,157,.08),transparent 35%),var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0px,rgba(255,255,255,.02) 1px,transparent 1px,transparent 4px);z-index:10;opacity:.35}
+  a{color:inherit;text-decoration:none}
+  .container{width:min(1100px,92%);margin:0 auto}
+  header{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);background:rgba(5,7,10,.85);border-bottom:1px solid var(--border)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:14px}
+  .logo{font-size:1.1rem;font-weight:800;letter-spacing:.18em;color:var(--accent);text-shadow:0 0 18px rgba(0,255,157,.45)}
+  .logo-sub{color:var(--muted);font-size:.72em;letter-spacing:.1em}
+  .auth-area{display:flex;align-items:center;gap:10px}
+  .user-chip{display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border:1px solid var(--border);font-size:.85rem;cursor:pointer;position:relative}
+  .avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#00110a;font-size:.85rem}
+  .role-tag{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--accent2);color:var(--accent2)}
+  .role-tag.admin{border-color:var(--accent);color:var(--accent)}
+  .tabs-bar{display:flex;gap:6px;padding:10px 0;overflow-x:auto;scrollbar-width:thin;border-top:1px solid var(--border)}
+  .tab{white-space:nowrap;background:transparent;border:1px solid var(--border);color:var(--muted);padding:8px 12px;font-family:inherit;font-size:.82rem;cursor:pointer;transition:.2s}
+  .tab:hover{color:var(--accent);border-color:var(--accent)}
+  .tab.active{background:var(--accent);color:#00110a;border-color:var(--accent);box-shadow:0 0 18px rgba(0,255,157,.3)}
+  .tab.act{color:var(--accent2);border-color:var(--accent2)}
+  .tab.act.active{background:var(--accent2);color:#00110a}
+  .btn{display:inline-block;padding:10px 15px;border:1px solid var(--accent);color:var(--accent);background:transparent;cursor:pointer;font-family:inherit;font-size:.86rem;transition:.2s}
+  .btn:hover{background:var(--accent);color:#00110a;box-shadow:0 0 22px rgba(0,255,157,.35)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn:disabled:hover{background:transparent;color:var(--accent);box-shadow:none}
+  .btn-primary{background:var(--accent);color:#00110a}
+  .btn-primary:hover{background:transparent;color:var(--accent)}
+  .btn-danger{border-color:var(--danger);color:var(--danger)}
+  .btn-danger:hover{background:var(--danger);color:#fff;box-shadow:0 0 20px rgba(255,59,92,.35)}
+  .btn-sm{padding:8px 12px;font-size:.8rem}
+  .btn-ghost{border-color:var(--border);color:var(--muted)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);background:transparent}
+  .hero-mini{padding:36px 0 22px;text-align:center;border-bottom:1px solid var(--border)}
+  .eyebrow{color:var(--accent2);letter-spacing:.25em;text-transform:uppercase;font-size:.72rem;margin-bottom:10px}
+  .hero-mini h1{font-size:clamp(1.6rem,5.5vw,3rem);margin:6px 0 12px;letter-spacing:.08em;color:#fff;text-shadow:0 0 20px rgba(0,255,157,.25),3px 0 0 rgba(255,59,92,.5),-3px 0 0 rgba(0,183,255,.5)}
+  .subtitle{max-width:680px;margin:0 auto;color:var(--muted);font-size:.93rem;line-height:1.6}
+  .warn{margin:16px auto 0;padding:10px 14px;border:1px solid rgba(255,59,92,.4);background:rgba(255,59,92,.06);color:#ff8fa3;font-size:.8rem;max-width:720px;line-height:1.5}
+  .info{margin:12px 0;padding:10px 14px;border:1px solid rgba(0,183,255,.4);background:rgba(0,183,255,.06);color:#8fcfff;font-size:.8rem;line-height:1.5}
+  section{padding:20px 0 60px}
+  .section-title{font-size:1.4rem;margin:0 0 8px;color:#fff}
+  .section-sub{color:var(--muted);margin:0 0 22px;line-height:1.55;font-size:.88rem}
+  .sub-title{margin:26px 0 12px;color:#fff;font-size:1rem}
+  .filters{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+  .filters label{display:flex;flex-direction:column;gap:6px;font-size:.76rem;color:var(--muted)}
+  select,input,textarea{background:#070b10;border:1px solid var(--border);color:var(--text);padding:10px 12px;font-family:inherit;font-size:.88rem;outline:none}
+  select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,255,157,.08)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .lot-card{background:linear-gradient(180deg,rgba(11,16,23,.95),rgba(7,10,14,.95));border:1px solid var(--border);padding:16px;display:flex;flex-direction:column;gap:9px;transition:.25s;position:relative}
+  .lot-card:hover{border-color:var(--accent);box-shadow:0 12px 40px rgba(0,255,157,.08);transform:translateY(-2px)}
+  .lot-card.sold{opacity:.55}
+  .lot-game{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--accent2);text-transform:uppercase;letter-spacing:.1em}
+  .lot-title{color:#fff;font-size:1rem;font-weight:700;margin:0}
+  .lot-amount{color:var(--accent);font-size:.86rem}
+  .lot-desc{color:var(--muted);font-size:.82rem;line-height:1.5;flex:1;white-space:pre-wrap}
+  .lot-seller{font-size:.74rem;color:var(--muted)}
+  .lot-price{font-size:1.3rem;color:#fff;font-weight:800}
+  .lot-price span{font-size:.65em;color:var(--muted)}
+  .lot-actions{display:flex;gap:8px;margin-top:4px}
+  .lot-actions .btn{flex:1;padding:9px;font-size:.82rem;text-align:center}
+  .badge{position:absolute;top:10px;right:10px;padding:2px 7px;font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);background:rgba(5,7,10,.85)}
+  .badge.sold{border-color:var(--danger);color:var(--danger)}
+  .badge.mine{border-color:var(--accent2);color:var(--accent2)}
+  .badge.admin{border-color:var(--accent);color:var(--accent)}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px}
+  .form-grid label{display:flex;flex-direction:column;gap:6px;font-size:.78rem;color:var(--muted)}
+  .form-grid .full{grid-column:1/-1}
+  .form-grid textarea{min-height:88px;resize:vertical}
+  .wallet-card{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(11,16,23,.95),rgba(7,10,14,.95));flex-wrap:wrap}
+  .muted{color:var(--muted);font-size:.8rem}
+  .balance-value{font-size:2rem;font-weight:800;color:var(--accent);text-shadow:0 0 20px rgba(0,255,157,.3)}
+  .wallet-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .terminal{background:#020304;border:1px solid var(--border);padding:16px;font-size:.84rem;line-height:1.75;color:#9effd2;overflow-x:auto}
+  .empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--border);font-size:.86rem}
+  .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+  .stat-card{padding:16px;border:1px solid var(--border);background:linear-gradient(180deg,rgba(11,16,23,.95),rgba(7,10,14,.95))}
+  .stat-card .val{font-size:1.4rem;color:var(--accent);font-weight:800}
+  .stat-card .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+  .stat-card.money .val{color:var(--accent2)}
+  .stat-card.out .val{color:var(--danger)}
+  table{width:100%;border-collapse:collapse;font-size:.84rem}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
+  th{color:var(--muted);font-weight:400;font-size:.74rem;text-transform:uppercase;letter-spacing:.1em}
+  dialog{border:1px solid var(--accent);padding:0;background:linear-gradient(180deg,rgba(11,16,23,.98),rgba(7,10,14,.98));color:var(--text);font-family:inherit;max-width:520px;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(4px)}
+  .modal-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+  .modal-head h3{margin:0;color:var(--accent);letter-spacing:.1em;font-size:1rem;text-transform:uppercase}
+  .modal-body{padding:22px;display:flex;flex-direction:column;gap:14px}
+  .modal-foot{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+  .close-x{background:transparent;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1}
+  .close-x:hover{color:var(--danger)}
+  .pay-options{display:grid;gap:10px}
+  .pay-opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--border);cursor:pointer;transition:.2s}
+  .pay-opt:hover{border-color:var(--accent)}
+  .pay-opt input{accent-color:var(--accent)}
+  .pay-opt .desc{font-size:.78rem;color:var(--muted)}
+  .card-fields{display:grid;gap:10px;margin-top:8px}
+  .card-fields input{width:100%}
+  .pay-row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+  .oauth-btns{display:grid;gap:10px}
+  .oauth-btn{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:inherit;font-size:.88rem;cursor:pointer;transition:.2s}
+  .oauth-btn:hover{border-color:var(--accent);background:rgba(0,255,157,.05)}
+  .oauth-btn .ic{width:20px;height:20px;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:.8rem}
+  .oauth-btn.google .ic{background:#fff;color:#4285f4}
+  .oauth-btn.vk .ic{background:#4680c2;color:#fff}
+  .divider{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:.76rem}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+  footer{padding:22px 0;border-top:1px solid var(--border);color:var(--muted);font-size:.8rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .toast{position:fixed;bottom:20px;right:20px;padding:12px 18px;border:1px solid var(--accent);background:rgba(5,7,10,.95);color:var(--accent);font-size:.85rem;z-index:100;animation:slideIn .3s ease}
+  @keyframes slideIn{from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1}}
+  @media (max-width:640px){.form-grid{grid-template-columns:1fr}.wallet-card{flex-direction:column;align-items:stretch}.pay-row{grid-template-columns:1fr}.nav{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="nav">
+      <div class="logo">DEDSEC<span class="logo-sub">.market</span></div>
+      <div class="auth-area" id="authArea"></div>
+    </div>
+    <div class="tabs-bar" id="tabsBar"></div>
+  </div>
+</header>
+
+<main>
+  <div class="hero-mini">
+    <div class="container">
+      <div class="eyebrow">Owner: Admin • Fan Project</div>
+      <h1>DEDSEC MARKET</h1>
+      <p class="subtitle">Маркетплейс игровой валюты. Комиссия сайта 10%. Отдельные витрины: Brawl DEDSEC, GTA DEDSEC и др. Оплата и вход — демо-режим.</p>
+      <div class="warn">⚠️ Прототип. Реальные платежи и вывод требуют backend. Данные хранятся только в вашем браузере.</div>
+    </div>
+  </div>
+  <section><div class="container" id="viewContainer"></div></section>
+</main>
+
+<footer class="container">
+  <div>© <span id="year"></span> DEDSEC Market — demo.</div>
+  <div>localStorage • симуляция оплат и выводов</div>
+</footer>
+
+<div id="toastRoot"></div>
+<div id="modalRoot"></div>
+
+<script>
+const GAMES = [
+  { id:'brawl',    name:'Brawl Stars',  cur:'гемы',     emoji:'📱' },
+  { id:'gta5',     name:'GTA 5',        cur:'вирты',    emoji:'🚗' },
+  { id:'fortnite', name:'Fortnite',     cur:'V-Bucks',  emoji:'🏆' },
+  { id:'roblox',   name:'Roblox',       cur:'Robux',    emoji:'🎮' },
+  { id:'standoff', name:'Standoff 2',   cur:'голда',    emoji:'🔫' },
+  { id:'valorant', name:'Valorant',     cur:'VP',       emoji:'⚡' },
+  { id:'pubg',     name:'PUBG Mobile',  cur:'UC',       emoji:'🎯' },
+  { id:'dota',     name:'Dota 2',       cur:'Immortal', emoji:'🛡️' },
+];
+const G = Object.fromEntries(GAMES.map(g => [g.id, g]));
+
+const ADMIN_DEFAULT = { email:'admin@dedsec.local', password:'dedsec2024', name:'Admin' };
+const COMMISSION_RATE = 0.10;
+
+const LS = {
+  users:'dedsec_v2_users',
+  lots:'dedsec_v2_lots',
+  purchases:'dedsec_v2_purchases',
+  session:'dedsec_v2_session',
+  siteFinance:'dedsec_v2_site_finance',
+};
+
+const state = {
+  users:[], lots:[], purchases:[], user:null,
+  siteFinance:{ revenue:0, withdrawn:0, history:[] },
+  page:'market', gameFilter:'all', sort:'new',
+};
+
+const uid = (p='id') => p+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => new Intl.NumberFormat('ru-RU').format(Math.round(n));
+const rub = n => fmt(n)+' ₽';
+const gLabel = id => G[id] ? `${G[id].emoji} ${G[id].name}` : id;
+const save = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} };
+const load = (k, def) => { try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : def; }catch{ return def; } };
+
+function toast(msg){
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  document.getElementById('toastRoot').appendChild(el);
+  setTimeout(()=>el.remove(), 3000);
+}
+
+function initData(){
+  state.users = load(LS.users, []);
+  if(!state.users.length){
+    state.users.push({ id:uid('u'), email:ADMIN_DEFAULT.email, password:ADMIN_DEFAULT.password, name:ADMIN_DEFAULT.name, role:'admin', balance:0, createdAt:Date.now() });
+    save(LS.users, state.users);
+  }
+  state.lots = load(LS.lots, []);
+  if(!state.lots.length){ state.lots = seedLots(); save(LS.lots, state.lots); }
+  state.purchases = load(LS.purchases, []);
+  state.siteFinance = load(LS.siteFinance, { revenue:0, withdrawn:0, history:[] });
+  save(LS.siteFinance, state.siteFinance);
+  const sid = load(LS.session, null);
+  if(sid){ const u = state.users.find(x=>x.id===sid); if(u) state.user=u; }
+}
+
+function seedLots(){
+  const now = Date.now();
+  const s = (game,title,amount,price,seller,desc)=>({ id:uid('l'), game, title, amount, price, seller, desc, createdAt:now-Math.random()*3e7, status:'active', ownerId:'system' });
+  return [
+    s('gta5','100 млн виртов GTA 5','100 000 000 $',500,'NightCrawler','Мгновенная выдача после оплаты.'),
+    s('gta5','500 млн виртов GTA 5','500 000 000 $',2200,'ShadowFox','Крупный пакет.'),
+    s('brawl','2500 гемов Brawl Stars','2500 гемов',800,'GemLord','Чистые гемы.'),
+    s('brawl','500 гемов Brawl Stars','500 гемов',180,'CrystalKing','Быстро, онлайн 24/7.'),
+    s('brawl','Бравл Пасс + 1000 гемов','1000 гемов + BP',650,'StarMaster','Пакет на аккаунт.'),
+    s('fortnite','2800 V-Bucks','2800 V-Bucks',1200,'StormX','Карты, моментально.'),
+    s('roblox','10 000 Robux','10 000 Robux',3500,'BloxMaster','Только верифицированные.'),
+    s('standoff','5000 голды Standoff 2','5000 голды',450,'GoldRush','Через игру.'),
+    s('valorant','10 000 VP Valorant','10 000 VP',4000,'ValorGhost','Чеки прилагаются.'),
+    s('pubg','660 UC PUBG Mobile','660 UC',550,'Battleground','Официальный сервис.'),
+    s('dota','1000 Immortal Dota 2','1000 Immortal',300,'DotaLord','Карты Steam.'),
+  ];
+}
+
+function loginAs(user){ state.user=user; save(LS.session, user.id); render(); toast('Вы вошли как '+user.name); }
+function logout(){ state.user=null; save(LS.session, null); state.page='market'; render(); toast('Вы вышли'); }
+function registerOrLogin(provider){
+  const email = prompt(`Demo ${provider}: введите email`, `user${Date.now()}@${provider}.local`);
+  if(!email) return;
+  let u = state.users.find(x=>x.email===email);
+  if(!u){
+    const name = prompt('Ваше имя (для профиля)', email.split('@')[0]) || 'User';
+    u = { id:uid('u'), email, name, provider, role:'user', balance:5000, createdAt:Date.now() };
+    state.users.push(u); save(LS.users, state.users);
+  }
+  loginAs(u);
+}
+function loginAdmin(email, password){
+  const u = state.users.find(x=>x.email===email && x.role==='admin' && x.password===password);
+  if(!u){ toast('Неверные данные администратора'); return false; }
+  loginAs(u); return true;
+}
+
+function renderAuthArea(){
+  const el = document.getElementById('authArea');
+  if(!state.user){
+    el.innerHTML = `<button class="btn btn-primary" id="loginBtn">Войти</button>`;
+    document.getElementById('loginBtn').onclick = openLoginModal;
+    return;
+  }
+  const u = state.user;
+  const initial = (u.name||'U').slice(0,1).toUpperCase();
+  const roleTag = u.role==='admin' ? `<span class="role-tag admin">OWNER</span>` : `<span class="role-tag">USER</span>`;
+  el.innerHTML = `
+    <div class="user-chip" id="userChip">
+      <div class="avatar">${esc(initial)}</div>
+      <div><div style="color:#fff">${esc(u.name)}</div><div class="muted">${rub(u.balance)}</div></div>
+      ${roleTag}
+    </div>
+    <button class="btn btn-ghost btn-sm" id="logoutBtn">Выйти</button>
+  `;
+  document.getElementById('logoutBtn').onclick = logout;
+  document.getElementById('userChip').onclick = () => switchPage('wallet');
+}
+
+function renderTabs(){
+  const bar = document.getElementById('tabsBar');
+  const tabs = [];
+  tabs.push({ key:'market:all', label:'🛒 Все лоты', active: state.page==='market' && state.gameFilter==='all', onClick:()=>{ state.page='market'; state.gameFilter='all'; render(); } });
+  GAMES.forEach(g => {
+    tabs.push({
+      key:'game:'+g.id, label:`${g.emoji} ${g.name} DEDSEC`,
+      active: state.page==='market' && state.gameFilter===g.id,
+      onClick:()=>{ state.page='market'; state.gameFilter=g.id; render(); }
+    });
+  });
+  tabs.push({ key:'sell', label:'💸 Продать', active:state.page==='sell', onClick:()=>switchPage('sell') });
+  tabs.push({ key:'mylots', label:'📦 Мои лоты', active:state.page==='mylots', onClick:()=>switchPage('mylots') });
+  tabs.push({ key:'wallet', label:'👛 Кошелёк', active:state.page==='wallet', onClick:()=>switchPage('wallet') });
+  if(state.user && state.user.role==='admin'){
+    tabs.push({ key:'admin', label:'⚙️ Админка', active:state.page==='admin', act:true, onClick:()=>switchPage('admin') });
+  }
+  bar.innerHTML = tabs.map(t=>`<button class="tab ${t.active?'active':''} ${t.act?'act':''}">${t.label}</button>`).join('');
+  const btns = bar.querySelectorAll('.tab');
+  tabs.forEach((t,i)=>{ btns[i].onclick = t.onClick; });
+}
+
+function switchPage(page){
+  if(['sell','mylots','wallet'].includes(page) && !state.user){ openLoginModal(); return; }
+  if(page==='admin' && (!state.user || state.user.role!=='admin')){ toast('Только для администратора'); return; }
+  state.page = page; render();
+}
+
+function render(){
+  renderAuthArea();
+  renderTabs();
+  const vc = document.getElementById('viewContainer');
+  switch(state.page){
+    case 'market': vc.innerHTML = viewMarket(); bindMarket(); break;
+    case 'sell':   vc.innerHTML = viewSell();   bindSell();   break;
+    case 'mylots': vc.innerHTML = viewMyLots(); bindMyLots(); break;
+    case 'wallet': vc.innerHTML = viewWallet(); bindWallet(); break;
+    case 'admin':  vc.innerHTML = viewAdmin();  bindAdmin();  break;
+    default: vc.innerHTML = viewMarket(); bindMarket();
+  }
+}
+
+function viewMarket(){
+  let lots = state.lots.filter(l=>l.status==='active');
+  if(state.gameFilter!=='all') lots = lots.filter(l=>l.game===state.gameFilter);
+  lots.sort((a,b)=> state.sort==='cheap' ? a.price-b.price : state.sort==='expensive' ? b.price-a.price : b.createdAt-a.createdAt);
+  const title = state.gameFilter==='all' ? 'Все лоты' : `${gLabel(state.gameFilter)} DEDSEC`;
+  const sub = state.gameFilter==='all' ? 'Свежие предложения со всего маркета.' : `Витрина: ${G[state.gameFilter].name}. Здесь продают ${G[state.gameFilter].cur}.`;
+  const cards = lots.length ? lots.map(l=>lotCard(l,'market')).join('') : `<div class="empty" style="grid-column:1/-1">В этой витрине пока пусто. Будьте первым продавцом!</div>`;
+  return `
+    <h2 class="section-title">${title}</h2>
+    <p class="section-sub">${sub}</p>
+    <div class="filters">
+      <label>Сортировка
+        <select id="sortSel">
+          <option value="new" ${state.sort==='new'?'selected':''}>Сначала новые</option>
+          <option value="cheap" ${state.sort==='cheap'?'selected':''}>Сначала дешёвые</option>
+          <option value="expensive" ${state.sort==='expensive'?'selected':''}>Сначала дорогие</option>
+        </select>
+      </label>
+    </div>
+    <div class="grid">${cards}</div>
+  `;
+}
+function bindMarket(){
+  const sel = document.getElementById('sortSel');
+  if(sel) sel.onchange = ()=>{ state.sort=sel.value; render(); };
+  document.querySelectorAll('[data-buy]').forEach(btn=>{
+    btn.onclick = ()=>tryBuy(btn.dataset.buy);
+  });
+}
+
+function viewSell(){
+  if(!state.user) return `<div class="empty">Войдите, чтобы выставлять лоты.</div>`;
+  return `
+    <h2 class="section-title">Выставить лот</h2>
+    <p class="section-sub">Опишите что продаёте. Лот появится в соответствующей витрине и в «Моих лотах».</p>
+    <div class="info">ℹ️ При продаже вашего лота сайт удерживает комиссию 10%. Вы получите 90% от цены.</div>
+    <form id="sellForm" class="form-grid">
+      <label>Игра
+        <select id="sellGame" required>${GAMES.map(g=>`<option value="${g.id}">${g.emoji} ${g.name} — ${g.cur}</option>`).join('')}</select>
+      </label>
+      <label>Название лота
+        <input type="text" id="sellTitle" placeholder="Например: 100 млн виртов GTA 5" required maxlength="80">
+      </label>
+      <label>Количество валюты
+        <input type="text" id="sellAmount" placeholder="Например: 100 000 000 $" required maxlength="40">
+      </label>
+      <label>Цена (₽)
+        <input type="number" id="sellPrice" placeholder="500" min="1" step="1" required>
+      </label>
+      <label class="full">Описание
+        <textarea id="sellDesc" placeholder="Условия, сроки, гарантии..." maxlength="300"></textarea>
+      </label>
+      <div class="full"><button class="btn btn-primary" type="submit">Выставить лот</button></div>
+    </form>
+  `;
+}
+function bindSell(){
+  const f = document.getElementById('sellForm');
+  if(!f) return;
+  f.onsubmit = e=>{
+    e.preventDefault();
+    const lot = {
+      id: uid('l'),
+      game: document.getElementById('sellGame').value,
+      title: document.getElementById('sellTitle').value.trim(),
+      amount: document.getElementById('sellAmount').value.trim(),
+      price: Number(document.getElementById('sellPrice').value),
+      desc: document.getElementById('sellDesc').value.trim(),
+      seller: state.user.name,
+      ownerId: state.user.id,
+      createdAt: Date.now(),
+      status: 'active',
+    };
+    if(!lot.title || !lot.amount || !lot.price){ toast('Заполните поля'); return; }
+    state.lots.unshift(lot); save(LS.lots, state.lots);
+    toast('Лот выставлен!');
+    state.page = 'mylots'; render();
+  };
+}
+
+function viewMyLots(){
+  if(!state.user) return `<div class="empty">Войдите, чтобы увидеть свои лоты.</div>`;
+  const myLots = state.lots.filter(l=>l.ownerId===state.user.id);
+  const myPurchases = state.purchases.filter(p=>p.buyerId===state.user.id);
+  const lotsHtml = myLots.length ? myLots.map(l=>lotCard(l,'mine')).join('') : `<div class="empty" style="grid-column:1/-1">Вы ещё не выставили ни одного лота.</div>`;
+  const buyHtml = myPurchases.length ? myPurchases.map(p=>{ const l = state.lots.find(x=>x.id===p.lotId); return l ? lotCard(l,'purchase') : ''; }).join('') : `<div class="empty" style="grid-column:1/-1">Покупок пока нет.</div>`;
+  return `
+    <h2 class="section-title">Мои лоты</h2>
+    <p class="section-sub">Ваши активные и проданные предложения.</p>
+    <div class="grid">${lotsHtml}</div>
+    <h3 class="sub-title">Куплено</h3>
+    <div class="grid">${buyHtml}</div>
+  `;
+}
+function bindMyLots(){
+  document.querySelectorAll('[data-delete]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const id = btn.dataset.delete;
+      const lot = state.lots.find(l=>l.id===id);
+      if(!lot || lot.ownerId!==state.user?.id) return;
+      if(!confirm('Удалить лот?')) return;
+      state.lots = state.lots.filter(l=>l.id!==id); save(LS.lots, state.lots);
+      toast('Лот удалён'); render();
+    };
+  });
+}
+
+function viewWallet(){
+  if(!state.user) return `<div class="empty">Войдите.</div>`;
+  return `
+    <h2 class="section-title">Кошелёк</h2>
+    <div class="wallet-card">
+      <div><div class="muted">Баланс</div><div class="balance-value">${rub(state.user.balance)}</div></div>
+      <div class="wallet-actions">
+        <button class="btn btn-primary" id="topupBtn">+ Пополнить 10 000 ₽ (демо)</button>
+      </div>
+    </div>
+    <h3 class="sub-title">Профиль</h3>
+    <div class="terminal">
+      <div><span class="muted">email:</span> ${esc(state.user.email)}</div>
+      <div><span class="muted">name:</span> ${esc(state.user.name)}</div>
+      <div><span class="muted">role:</span> ${state.user.role}</div>
+      <div><span class="muted">provider:</span> ${esc(state.user.provider||'password')}</div>
+      <div><span class="muted">registered:</span> ${new Date(state.user.createdAt).toLocaleString('ru-RU')}</div>
+    </div>
+  `;
+}
+function bindWallet(){
+  const btn = document.getElementById('topupBtn');
+  if(btn) btn.onclick = ()=>{
+    state.user.balance += 10000; save(LS.users, state.users);
+    toast('Баланс пополнен (демо)'); render();
+  };
+}
+
+function viewAdmin(){
+  if(!state.user || state.user.role!=='admin') return `<div class="empty">Доступ запрещён.</div>`;
+  const totalLots = state.lots.length;
+  const activeLots = state.lots.filter(l=>l.status==='active').length;
+  const soldLots = state.lots.filter(l=>l.status==='sold').length;
+  const turnover = state.purchases.reduce((s,p)=>s+p.price, 0);
+  const totalUsers = state.users.length;
+
+  const revenue = state.siteFinance.revenue;
+  const withdrawn = state.siteFinance.withdrawn;
+  const available = revenue - withdrawn;
+  const canWithdraw = available > 0;
+
+  const lotsRows = state.lots.map(l=>`
+    <tr>
+      <td>${esc(l.title)}</td><td>${gLabel(l.game)}</td>
+      <td>${rub(l.price)}</td><td>${esc(l.seller)}</td>
+      <td>${l.status}</td>
+      <td>
+        ${l.status==='active'?`<button class="btn btn-sm btn-ghost" data-adm-sold="${l.id}">Sold</button>`:''}
+        <button class="btn btn-sm btn-danger" data-adm-del="${l.id}">Del</button>
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="6" class="muted">Нет лотов</td></tr>`;
+
+  const usersRows = state.users.map(u=>`
+    <tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${u.role}</td><td>${rub(u.balance)}</td></tr>
+  `).join('') || `<tr><td colspan="4" class="muted">Нет пользователей</td></tr>`;
+
+  const wdRows = [...state.siteFinance.history].sort((a,b)=>b.at-a.at).map(w=>{
+    const statusCls = w.status==='completed'?'var(--accent)':w.status==='rejected'?'var(--danger)':'var(--accent2)';
+    const statusLbl = w.status==='completed'?'выполнено':w.status==='rejected'?'отклонено':'в обработке';
+    const methodLbl = {card:'Карта', sbp:'СБП', account:'Р/с'}[w.method] || w.method;
+    return `
+      <tr>
+        <td>${new Date(w.at).toLocaleString('ru-RU')}</td>
+        <td>${rub(w.amount)}</td>
+        <td>${methodLbl}</td>
+        <td class="muted">${esc(w.details)}</td>
+        <td style="color:${statusCls}">${statusLbl}</td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="5" class="muted">Выводов пока не было</td></tr>`;
+
+  return `
+    <h2 class="section-title">Админ-панель</h2>
+    <p class="section-sub">Управление маркетом: статистика, лоты, пользователи, финансы.</p>
+
+    <div class="admin-stats">
+      <div class="stat-card"><div class="val">${totalLots}</div><div class="lbl">Всего лотов</div></div>
+      <div class="stat-card"><div class="val">${activeLots}</div><div class="lbl">Активных</div></div>
+      <div class="stat-card"><div class="val">${soldLots}</div><div class="lbl">Продано</div></div>
+      <div class="stat-card"><div class="val">${rub(turnover)}</div><div class="lbl">Оборот</div></div>
+      <div class="stat-card"><div class="val">${totalUsers}</div><div class="lbl">Пользователей</div></div>
+    </div>
+
+    <h3 class="sub-title">💰 Финансы и вывод средств</h3>
+    <p class="section-sub">Сайт удерживает 10% с продаж пользователей и 100% с собственных лотов. Эти деньги доступны к выводу.</p>
+
+    <div class="admin-stats">
+      <div class="stat-card money"><div class="val">${rub(revenue)}</div><div class="lbl">Заработано (комиссия)</div></div>
+      <div class="stat-card out"><div class="val">${rub(withdrawn)}</div><div class="lbl">Выведено</div></div>
+      <div class="stat-card"><div class="val">${rub(available)}</div><div class="lbl">Доступно к выводу</div></div>
+    </div>
+
+    <form id="withdrawForm" class="form-grid">
+      <label>Сумма (₽)
+        <input type="number" id="wdAmount" min="1" step="1" max="${Math.floor(available)}" placeholder="${Math.floor(available)||0}" required>
+      </label>
+      <label>Способ вывода
+        <select id="wdMethod" required>
+          <option value="card">Банковская карта</option>
+          <option value="sbp">СБП (по номеру телефона)</option>
+          <option value="account">Расчётный счёт (ИП/ООО)</option>
+        </select>
+      </label>
+      <label class="full">Реквизиты
+        <input type="text" id="wdDetails" placeholder="Номер карты / телефон СБП / ИНН + р/с" required maxlength="120">
+      </label>
+      <div class="full">
+        <button class="btn btn-primary" type="submit" ${canWithdraw?'':'disabled'}>${canWithdraw?'Вывести средства':'Нет доступных средств'}</button>
+      </div>
+    </form>
+
+    <div class="warn" style="margin:14px 0; max-width:none">
+      ⚠️ Вывод — симуляция. Реальные деньги можно выводить только через backend + платёжный провайдер (ЮKassa/CloudPayments/Tinkoff Касса) с подключённым ИП или самозанятостью.
+    </div>
+
+    <h3 class="sub-title">История выводов</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Дата</th><th>Сумма</th><th>Способ</th><th>Реквизиты</th><th>Статус</th></tr></thead>
+        <tbody>${wdRows}</tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">Все лоты</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Название</th><th>Игра</th><th>Цена</th><th>Продавец</th><th>Статус</th><th></th></tr></thead>
+        <tbody>${lotsRows}</tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">Пользователи</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Имя</th><th>Email</th><th>Роль</th><th>Баланс</th></tr></thead>
+        <tbody>${usersRows}</tbody>
+      </table>
+    </div>
+  `;
+}
+function bindAdmin(){
+  document.querySelectorAll('[data-adm-del]').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(!confirm('Удалить лот?')) return;
+      state.lots = state.lots.filter(l=>l.id!==btn.dataset.admDel);
+      save(LS.lots, state.lots);
+      toast('Лот удалён'); render();
+    };
+  });
+  document.querySelectorAll('[data-adm-sold]').forEach(btn=>{
+    btn.onclick = ()=>{
+      const lot = state.lots.find(l=>l.id===btn.dataset.admSold);
+      if(!lot) return;
+      lot.status = 'sold'; save(LS.lots, state.lots);
+      toast('Лот помечен проданным'); render();
+    };
+  });
+
+  const wdForm = document.getElementById('withdrawForm');
+  if(wdForm){
+    wdForm.onsubmit = (e)=>{
+      e.preventDefault();
+      const amount = Number(document.getElementById('wdAmount').value);
+      const method = document.getElementById('wdMethod').value;
+      const details = document.getElementById('wdDetails').value.trim();
+      const available = state.siteFinance.revenue - state.siteFinance.withdrawn;
+
+      if(amount < 1){ toast('Сумма должна быть больше 0'); return; }
+      if(amount > available){ toast('Недостаточно средств для вывода'); return; }
+      if(!details){ toast('Укажите реквизиты'); return; }
+
+      const wd = { id:uid('w'), amount, method, details, at:Date.now(), status:'processing' };
+      state.siteFinance.history.unshift(wd);
+      state.siteFinance.withdrawn += amount;
+      save(LS.siteFinance, state.siteFinance);
+      toast('Заявка на вывод создана (демо)');
+      render();
+
+      setTimeout(()=>{
+        const w = state.siteFinance.history.find(x=>x.id===wd.id);
+        if(w){ w.status='completed'; save(LS.siteFinance, state.siteFinance); }
+        if(state.page==='admin' && state.user?.role==='admin') render();
+        toast('Вывод выполнен (демо)');
+      }, 2500);
+    };
+  }
+}
+
+function lotCard(l, mode){
+  const sold = l.status==='sold';
+  const isMine = state.user && l.ownerId===state.user.id;
+  const ownerIsSystem = l.ownerId==='system';
+  let badge = '';
+  if(mode==='mine' && sold) badge = `<div class="badge sold">продано</div>`;
+  else if(mode==='mine') badge = `<div class="badge mine">мой лот</div>`;
+  else if(mode==='purchase') badge = `<div class="badge mine">куплено</div>`;
+  else if(sold) badge = `<div class="badge sold">продано</div>`;
+  else if(isMine) badge = `<div class="badge mine">мой лот</div>`;
+  else if(ownerIsSystem) badge = `<div class="badge admin">DEDSEC</div>`;
+
+  let actions = '';
+  if(mode==='market'){
+    if(isMine) actions = `<div class="lot-seller" style="text-align:center">Это ваш лот</div>`;
+    else if(sold) actions = `<div class="lot-seller" style="text-align:center">Продан</div>`;
+    else actions = `<button class="btn btn-primary" data-buy="${l.id}">Купить</button>`;
+  } else if(mode==='mine'){
+    actions = `<button class="btn btn-danger" data-delete="${l.id}">Удалить</button>`;
+  } else if(mode==='purchase'){
+    actions = `<div class="lot-seller" style="text-align:center">Куплено</div>`;
+  }
+  const cls = sold && mode!=='purchase' ? 'sold' : '';
+  return `
+    <article class="lot-card ${cls}">
+      ${badge}
+      <div class="lot-game">${gLabel(l.game)}</div>
+      <h3 class="lot-title">${esc(l.title)}</h3>
+      <div class="lot-amount">${esc(l.amount)}</div>
+      <div class="lot-desc">${esc(l.desc||'')}</div>
+      <div class="lot-seller">Продавец: ${esc(l.seller)}</div>
+      <div class="lot-price">${fmt(l.price)} <span>₽</span></div>
+      <div class="lot-actions">${actions}</div>
+    </article>
+  `;
+}
+
+function tryBuy(lotId){
+  if(!state.user){ openLoginModal(); return; }
+  const lot = state.lots.find(l=>l.id===lotId);
+  if(!lot || lot.status!=='active'){ toast('Лот недоступен'); return; }
+  if(lot.ownerId===state.user.id){ toast('Нельзя купить свой лот'); return; }
+  openPaymentModal(lot);
+}
+
+function openPaymentModal(lot){
+  const root = document.getElementById('modalRoot');
+  const canPayFromBalance = state.user.balance >= lot.price;
+  const isSystem = lot.ownerId==='system';
+  const commission = isSystem ? lot.price : Math.round(lot.price * COMMISSION_RATE);
+
+  root.innerHTML = `
+    <dialog id="payDialog">
+      <div class="modal-head">
+        <h3>Оформление заказа</h3>
+        <button class="close-x" id="closePay">×</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="muted">Товар</div>
+          <div style="color:#fff; font-size:1rem; margin-top:4px">${esc(lot.title)}</div>
+          <div class="muted" style="margin-top:2px">${gLabel(lot.game)} • ${esc(lot.amount)}</div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; border:1px solid var(--border); background:rgba(0,255,157,.04)">
+          <span class="muted">К оплате</span>
+          <span class="lot-price" style="font-size:1.4rem">${fmt(lot.price)} ₽</span>
+        </div>
+
+        <div class="pay-options">
+          <label class="pay-opt">
+            <input type="radio" name="pm" value="balance" ${canPayFromBalance?'checked':''} ${canPayFromBalance?'':'disabled'}>
+            <span style="color:var(--accent)">💰</span>
+            <div><div>Баланс кошелька</div><div class="desc">${canPayFromBalance ? 'Доступно: ' + rub(state.user.balance) : 'Недостаточно средств'}</div></div>
+          </label>
+          <label class="pay-opt">
+            <input type="radio" name="pm" value="card" ${!canPayFromBalance?'checked':''}>
+            <span style="color:var(--accent)">💳</span>
+            <div><div>Банковская карта</div><div class="desc">Демо-оплата (симуляция)</div></div>
+          </label>
+          <label class="pay-opt">
+            <input type="radio" name="pm" value="sbp">
+            <span style="color:var(--accent)">📱</span>
+            <div><div>СБП / ЮMoney</div><div class="desc">Демо-оплата (симуляция)</div></div>
+          </label>
+        </div>
+
+        <div id="cardFields" class="card-fields" style="display:none">
+          <input type="text" placeholder="Номер карты" value="4111 1111 1111 1111" maxlength="19">
+          <div class="pay-row">
+            <input type="text" placeholder="Держатель" value="DEDSEC USER">
+            <input type="text" placeholder="MM/YY" value="12/28" maxlength="5">
+            <input type="text" placeholder="CVC" value="123" maxlength="3">
+          </div>
+        </div>
+
+        <div class="warn" style="margin:0; max-width:none">
+          ⚠️ Демо-режим: платёж не реальный. Комиссия сайта: ${fmt(commission)} ₽.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" id="cancelPay">Отмена</button>
+        <button class="btn btn-primary" id="confirmPay">Оплатить ${fmt(lot.price)} ₽</button>
+      </div>
+    </dialog>
+  `;
+  const dlg = document.getElementById('payDialog');
+  dlg.showModal();
+  document.getElementById('closePay').onclick = ()=>dlg.close();
+  document.getElementById('cancelPay').onclick = ()=>dlg.close();
+  const pmRadios = dlg.querySelectorAll('input[name="pm"]');
+  const cardFields = document.getElementById('cardFields');
+  const update = ()=>{
+    const val = dlg.querySelector('input[name="pm"]:checked')?.value;
+    cardFields.style.display = val==='card' ? 'grid' : 'none';
+  };
+  pmRadios.forEach(r=>r.onchange = update); update();
+  document.getElementById('confirmPay').onclick = ()=>{
+    const method = dlg.querySelector('input[name="pm"]:checked')?.value;
+    if(!method){ toast('Выберите способ оплаты'); return; }
+    completePurchase(lot, method, dlg);
+  };
+}
+
+function completePurchase(lot, method, dlg){
+  const btn = document.getElementById('confirmPay');
+  btn.disabled = true; btn.textContent = 'Обработка платежа...';
+  setTimeout(()=>{
+    if(method==='balance'){
+      if(state.user.balance < lot.price){ toast('Недостаточно средств'); dlg.close(); return; }
+      state.user.balance -= lot.price;
+      save(LS.users, state.users);
+    }
+
+    const isSystem = lot.ownerId==='system';
+    const commission = isSystem ? lot.price : Math.round(lot.price * COMMISSION_RATE);
+    const sellerPayout = lot.price - commission;
+
+    lot.status = 'sold';
+    save(LS.lots, state.lots);
+
+    if(!isSystem){
+      const seller = state.users.find(u=>u.id===lot.ownerId);
+      if(seller){ seller.balance += sellerPayout; save(LS.users, state.users); }
+    }
+
+    state.siteFinance.revenue += commission;
+    save(LS.siteFinance, state.siteFinance);
+
+    state.purchases.push({
+      id:uid('p'), lotId:lot.id, buyerId:state.user.id, buyerName:state.user.name,
+      sellerId:lot.ownerId, price:lot.price, method, at:Date.now(),
+    });
+    save(LS.purchases, state.purchases);
+
+    dlg.close();
+    toast(`Оплата успешна! Лот куплен. Комиссия сайта: ${fmt(commission)} ₽`);
+    render();
+  }, 1400);
+}
+
+function openLoginModal(){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <dialog id="loginDialog">
+      <div class="modal-head">
+        <h3>Вход в DEDSEC</h3>
+        <button class="close-x" id="closeLogin">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="oauth-btns">
+          <button class="oauth-btn google" id="googleBtn"><span class="ic">G</span> Войти через Google</button>
+          <button class="oauth-btn vk" id="vkBtn"><span class="ic">VK</span> Войти через VK</button>
+        </div>
+        <div class="divider">или вход для администратора</div>
+        <div style="display:grid; gap:10px">
+          <input type="text" id="adminEmail" placeholder="admin@dedsec.local" value="admin@dedsec.local">
+          <input type="password" id="adminPass" placeholder="Пароль" value="dedsec2024">
+          <button class="btn btn-primary" id="adminLoginBtn">Войти как администратор</button>
+        </div>
+        <div class="warn" style="margin:0; max-width:none">
+          ⚠️ Демо-вход: OAuth симулирован. Для настоящего входа через Google/VK нужен backend с OAuth 2.0.
+        </div>
+      </div>
+    </dialog>
+  `;
+  const dlg = document.getElementById('loginDialog');
+  dlg.showModal();
+  document.getElementById('closeLogin').onclick = ()=>dlg.close();
+  document.getElementById('googleBtn').onclick = ()=>{ dlg.close(); registerOrLogin('google'); };
+  document.getElementById('vkBtn').onclick = ()=>{ dlg.close(); registerOrLogin('vk'); };
+  document.getElementById('adminLoginBtn').onclick = ()=>{
+    const email = document.getElementById('adminEmail').value.trim();
+    const pass = document.getElementById('adminPass').value;
+    if(loginAdmin(email, pass)) dlg.close();
+  };
+}
+
+document.getElementById('year').textContent = new Date().getFullYear();
+initData();
+render();
+</script>
+</body>
+</html>
